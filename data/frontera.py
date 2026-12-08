@@ -3,8 +3,7 @@
 Cada función devuelve una lista de casos (valor, es_valido, descripción) para usar en
 pruebas parametrizadas. Los casos salen del DOCUMENTO DE REQUISITOS, no del código de la app.
 
-La primera función es el ejemplo. Agreguen las funciones de las reglas de SU ÁREA
-(ver la guía del Lab 3.2) y sus pruebas en tests/data/test_frontera_api.py.
+La primera función es el ejemplo. Las siguientes cubren el área A (Cuentas y sesión).
 """
 
 
@@ -21,9 +20,37 @@ def contrasenas() -> list[tuple[str, bool, str]]:
     ]
 
 
-# TODO: agreguen aquí las funciones de su área. Ideas:
-#   Área A: fechas_nacimiento() (RN-03)
-#   Área B: busquedas() (CA-04.1), paginas() (CA-03.2)
-#   Área C: cantidades() (RN-05), subtotales_envio() (RN-08)
-#   Área D: codigos_postales() y telefonos() (CA-10.2), tarjetas() (CA-11.2)
-#   Área E: horas_desde_pago() (RN-09)
+def fechas_nacimiento() -> list[tuple[str | int | float, bool, str]]:
+    """RN-03 y CA-01.1–2: registrar con fecha de referencia 2026-11-18."""
+    return [
+        ("2008-11-17", True, "cumplió 18 años ayer"),
+        ("2008-11-18", True, "cumple 18 años hoy"),
+        ("2008-11-19", False, "cumple 18 años mañana"),
+        ("2008-02-30", False, "fecha de calendario inexistente"),
+        ("ayer", False, "texto sin una fecha verificable"),
+        (20081118, False, "entero en lugar de una fecha"),
+        (2008.11, False, "decimal en lugar de una fecha"),
+        ("", False, "fecha obligatoria vacía"),
+    ]
+
+
+def intentos_fallidos() -> list[tuple[int, bool, str]]:
+    """RN-04: enviar N intentos con clave errónea y luego una con clave correcta.
+
+    El booleano indica si se admite el acceso con la clave correcta antes de que
+    transcurran 15 minutos desde el bloqueo. Cada caso parte de una cuenta sin fallos.
+    """
+    return [
+        (4, True, "cuatro fallos consecutivos, cuenta aún habilitada"),
+        (5, False, "el quinto fallo consecutivo activa el bloqueo"),
+        (6, False, "el sexto intento ocurre durante el bloqueo"),
+    ]
+
+
+def segundos_desde_bloqueo() -> list[tuple[int, bool, str]]:
+    """RN-04: probar el acceso con clave correcta tras N segundos de bloqueo."""
+    return [
+        (899, False, "14 min 59 s, bloqueo vigente"),
+        (900, True, "15 min exactos, bloqueo terminado"),
+        (901, True, "15 min 1 s, bloqueo terminado"),
+    ]

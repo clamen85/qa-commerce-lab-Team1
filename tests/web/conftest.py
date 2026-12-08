@@ -84,3 +84,10 @@ def iniciar_sesion(page, email: str, password: str) -> None:
     page.get_by_label("Contraseña").fill(password)
     page.get_by_role("button", name="Entrar").click()
     page.wait_for_url("**/")
+
+@pytest.fixture
+def producto_ultimas_unidades(servidor, reiniciar_app) -> int:
+    dataset = generar_dataset(clientes=0, productos=1)
+    dataset["products"][0]["stock"] = 3
+    creados = _post(f"{servidor}/api/test/seed", dataset)
+    return creados["products"][0]
