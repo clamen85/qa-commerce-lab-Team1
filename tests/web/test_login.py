@@ -1,13 +1,23 @@
+import pytest
 from playwright.sync_api import Page, expect
 
 from tests.web.conftest import iniciar_sesion
 
 
-def test_login_valido_muestra_el_nombre(page: Page):
-    iniciar_sesion(page, "ana.garcia@example.com", "Password123")
+@pytest.mark.parametrize(
+    ("correo", "nombre"),
+    [
+        pytest.param("ana.garcia@example.com", "Ana García", id="ana"),
+        pytest.param("luis.perez@example.com", "Luis Pérez", id="luis"),
+    ],
+)
+def test_login_valido_muestra_el_nombre(page: Page, correo: str, nombre: str):
+    iniciar_sesion(page, correo, "Password123")
 
+    expect(page).to_have_url("/")
+    expect(page.get_by_role("heading", name="Catálogo", exact=True)).to_be_visible()
     navegacion = page.get_by_role("navigation", name="Principal")
-    expect(navegacion.get_by_text("Ana García", exact=True)).to_be_visible()
+    expect(navegacion).to_contain_text(nombre)
     expect(navegacion.get_by_role("button", name="Cerrar sesión")).to_be_visible()
 
 

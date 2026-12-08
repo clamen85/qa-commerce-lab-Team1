@@ -85,9 +85,12 @@ def iniciar_sesion(page, email: str, password: str) -> None:
     page.get_by_role("button", name="Entrar").click()
     page.wait_for_url("**/")
 
+
 @pytest.fixture
-def producto_ultimas_unidades(servidor, reiniciar_app) -> int:
-    dataset = generar_dataset(clientes=0, productos=1)
-    dataset["products"][0]["stock"] = 3
-    creados = _post(f"{servidor}/api/test/seed", dataset)
+def producto_ultimas_unidades(servidor: str) -> int:
+    """Crea un producto propio con tres unidades disponibles."""
+    creados = _post(
+        f"{servidor}/api/test/seed",
+        {"products": [{"name": "Producto últimas unidades", "price": 100, "stock": 3}]},
+    )
     return creados["products"][0]

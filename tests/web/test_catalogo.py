@@ -27,5 +27,6 @@ def test_producto_agotado_no_se_puede_agregar(page: Page):
         has=page.get_by_role("heading", name=nombre, exact=True),
     )
 
-    expect(producto.get_by_text("Agotado", exact=True)).to_be_visible()
+    aviso = producto.get_by_role("paragraph").filter(has_text=re.compile(r"^Agotado$"))
+    expect(aviso).to_be_visible()
     expect(producto.get_by_role("button", name=f"Agregar {nombre} al carrito")).to_be_disabled()
