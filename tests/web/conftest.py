@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -94,3 +95,13 @@ def producto_ultimas_unidades(servidor: str) -> int:
         {"products": [{"name": "Producto últimas unidades", "price": 100, "stock": 3}]},
     )
     return creados["products"][0]
+
+
+@pytest.fixture
+def orden_recien_pagada(servidor: str, reiniciar_app: None) -> int:
+    orden_id = 1
+    _post(
+        f"{servidor}/api/test/orders/{orden_id}/status",
+        {"status": "Pagada", "paid_at": datetime.now().isoformat()},
+    )
+    return orden_id
