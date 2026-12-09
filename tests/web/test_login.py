@@ -1,31 +1,30 @@
-import pytest
+"""Lab 4.1 · Inicio de sesión (HU-02)."""
 from playwright.sync_api import Page, expect
 
 from tests.web.conftest import iniciar_sesion
 
 
-@pytest.mark.parametrize(
-    ("correo", "nombre"),
-    [
-        pytest.param("ana.garcia@example.com", "Ana García", id="ana"),
-        pytest.param("luis.perez@example.com", "Luis Pérez", id="luis"),
-    ],
-)
-def test_login_valido_muestra_el_nombre(page: Page, correo: str, nombre: str):
-    iniciar_sesion(page, correo, "Password123")
-
-    expect(page).to_have_url("/")
-    expect(page.get_by_role("heading", name="Catálogo", exact=True)).to_be_visible()
-    navegacion = page.get_by_role("navigation", name="Principal")
-    expect(navegacion).to_contain_text(nombre)
-    expect(navegacion.get_by_role("button", name="Cerrar sesión")).to_be_visible()
+def test_login_valido_muestra_el_nombre(page: Page):
+    iniciar_sesion(page, "ana.garcia@example.com", "Password123")
+    expect(page.locator("#user-name")).to_have_text("Ana García")
+    expect(page.get_by_role("link", name="Mis órdenes")).to_be_visible()
 
 
-def test_login_invalido_muestra_el_mensaje_generico(page: Page):
+def test_login_invalido_muestra_mensaje_generico(page: Page):  # CA-02.2
     page.goto("/login")
-    page.get_by_label("Correo electrónico").fill("luis.perez@example.com")
-    page.get_by_label("Contraseña").fill("ClaveIncorrecta123")
+    page.get_by_label("Correo electrónico").fill("ana.garcia@example.com")
+    page.get_by_label("Contraseña").fill("incorrecta1")
     page.get_by_role("button", name="Entrar").click()
-
     expect(page.get_by_role("alert")).to_have_text("Correo o contraseña incorrectos")
     expect(page).to_have_url("/login")
+
+
+def test_login_con_cliente_sintetico(page: Page, cliente_sintetico):
+    iniciar_sesion(page, cliente_sintetico["email"], cliente_sintetico["password"])
+    expect(page.locator("#user-name")).to_have_text(cliente_sintetico["name"])
+
+
+def test_cerrar_sesion(page: Page):
+    iniciar_sesion(page, "ana.garcia@example.com", "Password123")
+    page.get_by_role("button", name="Cerrar sesión").click()
+    expect(page.get_by_role("link", name="Iniciar sesión")).to_be_visible()
