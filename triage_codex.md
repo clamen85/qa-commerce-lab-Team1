@@ -19,7 +19,16 @@ La ejecución inicial desde la raíz con `../qa-commerce-lab/.venv/Scripts/pytho
 
 ## Revisor
 
-**Veredicto: aprobar.** Comparó el diff con la copia previa de la suite y del registro de defectos. Confirmó que las aserciones de privacidad se conservaron, que el `xfail` es estricto y referencia BUG-04, y que los importes coinciden con los requisitos. No encontró comentarios bloqueantes ni cambios del triage en `app/` o `mobile/`.
+**Veredicto: aprobar.** El revisor comparó la suite y el registro de defectos con las copias tomadas antes del triage. El [diff revisado](integradora/triage_regresion_nocturna.patch) conserva esa comparación con rutas relativas al repositorio.
+
+| Archivo | Comentario del revisor |
+|---|---|
+| [Suite nocturna](tests/web/test_regresion_nocturna.py#L13) | Las aserciones de privacidad se conservan y el `xfail(strict=True)` cita BUG-04 y RNF-04. |
+| [Registro de defectos](integradora/defectos.md#L10) | BUG-04 incluye los pasos y la evidencia con los valores redactados. |
+| [Subtotal esperado](tests/web/test_regresion_nocturna.py#L33) | `$3,897.00` corresponde a tres unidades a `$1,299.00`, según CA-09.2. |
+| [Total tras cambiar la cantidad](tests/web/test_regresion_nocturna.py#L45) | Se conserva `$2,598.00` y se espera el texto con Playwright, sin reintentos ni un tiempo de espera mayor. |
+
+El revisor no encontró comentarios bloqueantes ni cambios del triage en `app/` o `mobile/`.
 
 ## Salida de pytest
 
