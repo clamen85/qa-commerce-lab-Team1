@@ -3,6 +3,29 @@
 | ID | Título | Severidad | Requisito | Estado | Prueba que lo detecta |
 |---|---|---|---|---|---|
 | BUG-xx (provisional) | La API permite consultar una orden ajena | Alta | CA-12.5 | Abierto | [`test_ana_no_puede_ver_la_orden_de_luis`](../tests/api/test_seguridad_api.py#L29) |
+| BUG-04 | El error de código postal muestra el nombre y el teléfono del cliente | Alta | RNF-04 | Abierto | [`test_error_de_direccion_sin_datos_personales`](../tests/web/test_regresion_nocturna.py#L17) |
+
+---
+
+## BUG-04 · El error de código postal muestra el nombre y el teléfono del cliente
+
+- **Requisito** [RNF-04](../docs/requisitos.md#L232) prohíbe mostrar datos personales en los mensajes de error. [CA-10.2](../docs/requisitos.md#L150) exige un código postal de cinco dígitos.
+- **Severidad alta.** Un error de validación habitual expone el nombre y el teléfono en pantalla.
+- **Entorno y datos** App de pruebas local, Playwright con Chromium y cliente sintético.
+
+**Pasos para reproducir**
+
+1. Iniciar sesión con el cliente sintético y agregar una unidad del teclado al carrito.
+2. Abrir el checkout y enviar la dirección de prueba con un código postal de tres dígitos.
+3. Leer el mensaje de error que muestra el checkout.
+
+**Resultado esperado.** La aplicación rechaza el código postal e informa del error de validación sin exponer datos personales.
+
+**Resultado obtenido.** El mensaje de checkout muestra el nombre y el teléfono del cliente.
+
+**Evidencia.** En la [prueba de regresión](../tests/web/test_regresion_nocturna.py#L17), la ejecución base falló al comprobar que el mensaje no incluyera el nombre. Extracto de `Actual value` de pytest con los valores redactados:
+
+> No pudimos validar la dirección de [nombre redactado] (tel. [teléfono redactado]): el código postal debe tener 5 dígitos
 
 ---
 

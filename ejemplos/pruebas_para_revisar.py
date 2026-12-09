@@ -1,4 +1,4 @@
-"""Lab 7.3 · Pruebas generadas por un agente, para revisar con su Skill.
+"""Labs 7.3 y 8.2 · Pruebas generadas por un agente, para revisar con una Skill o con revisores.
 
 Pasan (una se omite), pero tienen problemas. No están en tests/: pytest no las ejecuta.
 Para probarlas: pytest ejemplos/pruebas_para_revisar.py
