@@ -2,7 +2,35 @@
 
 | ID | Título | Severidad | Requisito | Estado | Prueba que lo detecta |
 |---|---|---|---|---|---|
-| — | Sin defectos de la aplicación en esta ejecución | — | — | — | — |
+| BUG-xx (provisional) | La API permite consultar una orden ajena | Alta | CA-12.5 | Abierto | [`test_ana_no_puede_ver_la_orden_de_luis`](../tests/api/test_seguridad_api.py#L29) |
+
+---
+
+## BUG-xx · La API permite consultar una orden ajena
+
+- **Requisito** [CA-12.5](../docs/requisitos.md#L178) prohíbe que un cliente vea o modifique las órdenes de otro cliente.
+- **Severidad alta.** Otro cliente autenticado recibe una respuesta exitosa al consultar una orden ajena. El detalle de una orden puede incluir la dirección de envío y los datos de la compra.
+- **Entorno** API de pruebas local en Windows, Python 3.15.2 y pytest 9.2.0, con la base de datos reiniciada por la fixture `api`.
+- **Datos de prueba** Las sesiones de `api_luis` y `api_ana` usan cuentas distintas. La orden 1 pertenece a Luis.
+
+**Pasos para reproducir**
+
+1. Ejecutar `pytest tests/api/test_seguridad_api.py::test_ana_no_puede_ver_la_orden_de_luis -v -rx` en el entorno de pruebas.
+2. La prueba consulta la orden 1 con la sesión de Luis y verifica el `200` y el identificador de la orden como control.
+3. La prueba consulta la misma orden con la sesión de Ana y comprueba que la API deniega el acceso.
+
+**Resultado esperado.** Luis puede consultar su orden. Ana recibe un rechazo sin acceso a los datos de la orden. La prueba admite un código `4xx` porque CA-12.5 no fija uno concreto.
+
+**Resultado obtenido.** El control de Luis pasó. La API también respondió `HTTP 200` a Ana. Pytest se detuvo en la aserción del código y la ejecución no registró el cuerpo de la respuesta.
+
+**Evidencia.** [Prueba de autorización](../tests/api/test_seguridad_api.py#L29). Extracto de la primera ejecución, antes de aplicar `xfail(strict=True)`.
+
+```text
+E       assert 400 <= 200
+E        +  where 200 = <Response [200]>.status_code
+```
+
+La ejecución posterior de la prueba individual registró `1 xfailed` por el mismo defecto.
 
 ---
 
